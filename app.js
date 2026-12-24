@@ -420,13 +420,12 @@ function getEvent(eventId) {
   });
 }
 
-/** Penapis: q, category, age (known|estimated|unknown), sort, page. */
+/** Penapis: q, category, sort (lalai: paling banyak peristiwa), page. */
 function listCharacters(params) {
   return respond_(function () {
     var p = params || {}, q = matcher_(text_(p.q, 80)), category = optionalId_(p.category, 'CT');
-    var age = ['known', 'estimated', 'unknown'].indexOf(p.age) >= 0 ? p.age : '';
     var items = characterIndex_().filter(function (c) {
-      return q(c) && (!category || c.categories.indexOf(category) >= 0) && (!age || c.age_confidence === age);
+      return q(c) && (!category || c.categories.indexOf(category) >= 0);
     });
     var last = function (field, dir) {
       return function (a, b) {
@@ -439,7 +438,7 @@ function listCharacters(params) {
       name: null, name_desc: function (a, b) { return -byName_(a, b); }, age: last('age_at_death', 1), age_desc: last('age_at_death', -1),
       mention: last('first_mentioned_sequence', 1), events: last('event_count', -1)
     };
-    var sort = Object.prototype.hasOwnProperty.call(sorts, p.sort) ? sorts[p.sort] : null;
+    var sort = Object.prototype.hasOwnProperty.call(sorts, p.sort) ? sorts[p.sort] : sorts.events;
     if (sort) items = items.slice().sort(sort); // indeks sudah tersusun ikut nama
     return page_(items, p.page);
   });
@@ -663,7 +662,7 @@ function cached_(key, build) { return key in memo ? memo[key] : (memo[key] = bui
 function getIllustration(key) {
   return respond_(function () {
     if (!ILLUSTRATIONS.some(function (i) { return i.key === key; })) throw publicError_('Gambar ini tidak dijumpai.');
-    return 'img/' + key + '.jpg?v=9952e49431';
+    return 'img/' + key + '.jpg?v=a4edfbf768';
   });
 }
 // Medan kosong tidak disimpan dalam data.json; pulihkan sebagai teks kosong seperti dalam Sheets.
@@ -676,7 +675,7 @@ return { use: use, api: { search: search, getBootstrap: getBootstrap, getIllustr
 var google = (function () {
   var loading = null;
   function load() {
-    return loading = loading || fetch('data.json?v=9952e49431').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    return loading = loading || fetch('data.json?v=a4edfbf768').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(Backend.use).catch(function (e) { loading = null; throw e; });
   }
   function runner(ok, fail) {
@@ -1080,8 +1079,7 @@ var App = (function () {
       return { title: 'Watak', node: h('div', {}, ui.head('Watak'),
         ui.filters('watak', query, [ui.search(query.q, 'Cari nama atau gelaran'),
           ui.select('category', 'Kategori', [['', 'Semua']].concat(cats(boot, 'character')), query.category),
-          ui.select('age', 'Umur ketika wafat', [['', 'Semua'], ['known', 'Diketahui'], ['estimated', 'Anggaran'], ['unknown', 'Tidak diketahui']], query.age),
-          ui.select('sort', 'Susunan', [['', 'Nama A-Z'], ['name_desc', 'Nama Z-A'], ['mention', 'Sebutan terawal dalam kitab'], ['events', 'Paling banyak peristiwa'], ['age', 'Umur: rendah ke tinggi'], ['age_desc', 'Umur: tinggi ke rendah']], query.sort)]),
+          ui.select('sort', 'Susunan', [['', 'Paling banyak peristiwa'], ['name', 'Nama A-Z'], ['name_desc', 'Nama Z-A'], ['mention', 'Sebutan terawal dalam kitab'], ['age', 'Umur: rendah ke tinggi'], ['age_desc', 'Umur: tinggi ke rendah']], query.sort)]),
         h('p', { 'class': 'total' }, r.total + ' individu'),
         r.total ? ui.people(r.items, function (c) { return h('span', { 'class': 'meta' }, c.event_count + ' peristiwa · Umur: ' + ui.age(c).toLowerCase()); }) : ui.empty('Tiada watak sepadan', 'Cuba ejaan lain atau longgarkan penapis.'),
         ui.pager('watak', query, r)) };
