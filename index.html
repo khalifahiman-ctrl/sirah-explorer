@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Sirah Explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=ed01aba034">
+</head>
+<body>
+  <button type="button" class="skip" id="skip">Terus ke kandungan</button>
+  <div class="layout">
+    <header class="side">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">س</span><span class="brand-name">Sirah Explorer</span></div>
+      <nav id="nav" aria-label="Navigasi utama"></nav>
+    </header>
+    <div class="body">
+      <p class="sample" id="sample" hidden><strong>Data contoh.</strong> Peristiwa, watak dan ringkasan di sini rekaan untuk ujian, bukan fakta sejarah.</p>
+      <main id="main" tabindex="-1"></main>
+      <footer>Rujukan utama: <cite>Al-Raheeq al-Makhtum</cite>, edisi Arab. Ringkasan ditulis semula dalam bahasa Melayu.</footer>
+    </div>
+  </div>
+  <div class="sr" id="live" role="status"></div>
+  <noscript>Sirah Explorer memerlukan JavaScript.</noscript>
+  <script src="app.js?v=ed01aba034"></script>
+</body>
+</html>
