@@ -719,7 +719,7 @@ function cached_(key, build) { return key in memo ? memo[key] : (memo[key] = bui
 function getIllustration(key) {
   return respond_(function () {
     if (!ILLUSTRATIONS.some(function (i) { return i.key === key; })) throw publicError_('Gambar ini tidak dijumpai.');
-    return 'img/' + key + '.jpg?v=5860feaaa0';
+    return 'img/' + key + '.jpg?v=c667a387d3';
   });
 }
 // Medan kosong tidak disimpan dalam data.json; pulihkan sebagai teks kosong seperti dalam Sheets.
@@ -732,7 +732,7 @@ return { use: use, api: { search: search, getBootstrap: getBootstrap, getIllustr
 var google = (function () {
   var loading = null;
   function load() {
-    return loading = loading || fetch('data.json?v=5860feaaa0').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    return loading = loading || fetch('data.json?v=c667a387d3').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(Backend.use).catch(function (e) { loading = null; throw e; });
   }
   function runner(ok, fail) {
@@ -1294,6 +1294,7 @@ var App = (function () {
     return { title: 'Sumber dan kaedah', node: h('div', {}, ui.head('Sumber dan kaedah'), h('div', { 'class': 'prose' },
       h('p', {}, 'Rujukan utama ialah edisi Arab ', h('cite', {}, 'Al-Raheeq al-Makhtum'), ' (', h('span', { lang: 'ar', dir: 'rtl' }, 'الرحيق المختوم'), ') oleh Safiyyurrahman al-Mubarakfuri, terbitan Dar al-Fikr, Beirut, 2002.'),
       h('p', {}, 'Kisah sahabat dan sebahagian hubungan keluarga merujuk ', h('cite', {}, 'Suwar min Hayat al-Sahabah'), ' (', h('span', { lang: 'ar', dir: 'rtl' }, 'صور من حياة الصحابة'), ') oleh Abdul Rahman Ra\'fat al-Basha, terbitan Dar al-Adab al-Islami, Kaherah, 2013. Jika kedua-dua kitab berbeza, ', h('cite', {}, 'Al-Raheeq al-Makhtum'), ' didahulukan dan perbezaannya dicatat.'),
+      h('p', {}, 'Butiran hidup sesetengah sahabat merujuk ', h('cite', {}, 'Al-Isabah fi Tamyiz al-Sahabah'), ' (', h('span', { lang: 'ar', dir: 'rtl' }, 'الإصابة في تمييز الصحابة'), ') oleh Ibn Hajar al-Asqalani, terbitan Dar al-Kutub al-Ilmiyyah, Beirut, 1415H. Riwayat yang dinilai lemah atau diperselisihkan ditanda dalam kisah.'),
       h('p', {}, 'Terjemahan Inggeris dan Melayu digunakan untuk semakan silang. Jika berbeza, teks Arab didahulukan dan perbezaan dicatat.'),
       h('h2', {}, 'Tarikh dan umur'),
       h('p', {}, 'Tarikh atau umur yang tidak pasti ditanda dengan jelas. Jika kitab memberi beberapa pendapat, semuanya disenaraikan. Maklumat yang tiada tidak diteka.'),
