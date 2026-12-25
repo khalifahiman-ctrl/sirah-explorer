@@ -288,6 +288,202 @@ var ILLUSTRATIONS = [
   "event_id": "",
   "title": "Kehidupan yang sederhana",
   "caption": "Peralatan ringkas dalam rumah tangga Nabi ﷺ."
+ },
+ {
+  "key": "peta-tahap-dakwah",
+  "chapter_id": "CH008",
+  "event_id": "",
+  "title": "Peringkat dakwah",
+  "caption": "Dakwah bermula di Makkah, kemudian berkembang dari Madinah."
+ },
+ {
+  "key": "rumah-abu-talib",
+  "chapter_id": "CH012",
+  "event_id": "EV042",
+  "title": "Rumah Abu Talib",
+  "caption": "Pemimpin Quraisy datang berunding buat kali terakhir."
+ },
+ {
+  "key": "tahun-dukacita",
+  "chapter_id": "CH013",
+  "event_id": "EV043",
+  "title": "Tahun dukacita",
+  "caption": "Makkah pada tahun Nabi ﷺ kehilangan dua orang yang rapat."
+ },
+ {
+  "key": "padang-pasir-panas",
+  "chapter_id": "CH014",
+  "event_id": "",
+  "title": "Kesabaran di Makkah",
+  "caption": "Padang pasir panas tempat orang beriman diseksa."
+ },
+ {
+  "key": "khemah-kabilah",
+  "chapter_id": "CH016",
+  "event_id": "EV051",
+  "title": "Khemah kabilah musim haji",
+  "caption": "Kabilah yang datang ke Makkah pada musim haji."
+ },
+ {
+  "key": "kebun-yathrib",
+  "chapter_id": "CH018",
+  "event_id": "EV058",
+  "title": "Kebun di Yathrib",
+  "caption": "Kebun tempat penduduk Yathrib mendengar ajaran Islam."
+ },
+ {
+  "key": "hijrah-sahabat",
+  "chapter_id": "CH020",
+  "event_id": "EV060",
+  "title": "Perjalanan ke Madinah",
+  "caption": "Keluarga Muslim meninggalkan Makkah sedikit demi sedikit."
+ },
+ {
+  "key": "madinah-awal",
+  "chapter_id": "CH023",
+  "event_id": "",
+  "title": "Madinah pada awal hijrah",
+  "caption": "Pasar, kebun dan rumah di Madinah."
+ },
+ {
+  "key": "perjanjian-madinah",
+  "chapter_id": "CH026",
+  "event_id": "EV071",
+  "title": "Perjanjian Madinah",
+  "caption": "Perjanjian yang menjamin keamanan penduduk Madinah."
+ },
+ {
+  "key": "pengawal-madinah",
+  "chapter_id": "CH027",
+  "event_id": "EV072",
+  "title": "Berjaga pada waktu malam",
+  "caption": "Madinah dikawal kerana ancaman Quraisy."
+ },
+ {
+  "key": "kafilah-pantai",
+  "chapter_id": "CH028",
+  "event_id": "EV074",
+  "title": "Laluan kafilah di pantai",
+  "caption": "Kafilah Quraisy melalui jalan pantai ke Syam."
+ },
+ {
+  "key": "kubu-qainuqa",
+  "chapter_id": "CH030",
+  "event_id": "EV089",
+  "title": "Perkampungan tukang emas",
+  "caption": "Kubu dan pasar Bani Qainuqa' di Madinah."
+ },
+ {
+  "key": "telaga-maunah",
+  "chapter_id": "CH032",
+  "event_id": "EV100",
+  "title": "Bi'r Ma'unah",
+  "caption": "Kawasan telaga tempat para pendakwah dikhianati."
+ },
+ {
+  "key": "kubu-quraizah",
+  "chapter_id": "CH034",
+  "event_id": "EV106",
+  "title": "Kubu Bani Quraizah",
+  "caption": "Kubu di selatan Madinah yang dikepung 25 malam."
+ },
+ {
+  "key": "tiang-masjid",
+  "chapter_id": "CH035",
+  "event_id": "EV109",
+  "title": "Tiang masjid",
+  "caption": "Tempat Thumamah ditahan dan dilayan dengan baik."
+ },
+ {
+  "key": "telaga-muraisi",
+  "chapter_id": "CH036",
+  "event_id": "EV114",
+  "title": "Telaga al-Muraisi'",
+  "caption": "Sumber air berhampiran Qudaid."
+ },
+ {
+  "key": "dumat-jandal",
+  "chapter_id": "CH037",
+  "event_id": "EV118",
+  "title": "Dumat al-Jandal",
+  "caption": "Kota batu di utara, tempat Bani Kalb memeluk Islam."
+ },
+ {
+  "key": "jalan-damai",
+  "chapter_id": "CH039",
+  "event_id": "",
+  "title": "Fasa baharu",
+  "caption": "Laluan antara Madinah dan Makkah menjadi aman selepas perjanjian."
+ },
+ {
+  "key": "padang-ghabah",
+  "chapter_id": "CH041",
+  "event_id": "EV129",
+  "title": "Padang ragut al-Ghabah",
+  "caption": "Kawasan ragut unta di utara Madinah."
+ },
+ {
+  "key": "dhat-riqa",
+  "chapter_id": "CH043",
+  "event_id": "EV138",
+  "title": "Perjalanan Dhat al-Riqa'",
+  "caption": "Perjalanan sukar sehingga kaki dibalut dengan kain."
+ },
+ {
+  "key": "umrah-qada",
+  "chapter_id": "CH044",
+  "event_id": "EV141",
+  "title": "Umrah al-Qada'",
+  "caption": "Kaum Muslimin memasuki Makkah dengan aman selepas setahun."
+ },
+ {
+  "key": "makkah-selepas-fath",
+  "chapter_id": "CH047",
+  "event_id": "",
+  "title": "Makkah selepas pembukaan",
+  "caption": "Kota Makkah yang aman, tanpa berhala."
+ },
+ {
+  "key": "kutipan-zakat",
+  "chapter_id": "CH049",
+  "event_id": "EV158",
+  "title": "Penghantaran pemungut zakat",
+  "caption": "Wakil dihantar kepada kabilah untuk mengumpulkan zakat."
+ },
+ {
+  "key": "haji-9h",
+  "chapter_id": "CH051",
+  "event_id": "EV169",
+  "title": "Haji tahun kesembilan",
+  "caption": "Jemaah haji di Mina ketika hukum perjanjian diumumkan."
+ },
+ {
+  "key": "senjata-disimpan",
+  "chapter_id": "CH052",
+  "event_id": "",
+  "title": "Senjata disimpan",
+  "caption": "Peperangan dikawal oleh akhlak dan had yang jelas."
+ },
+ {
+  "key": "cahaya-tanah-arab",
+  "chapter_id": "CH054",
+  "event_id": "",
+  "title": "Kesan dakwah",
+  "caption": "Kampung dan kabilah di seluruh Tanah Arab bersatu dalam keamanan."
+ },
+ {
+  "key": "khemah-jurf",
+  "chapter_id": "CH056",
+  "event_id": "EV182",
+  "title": "Perkhemahan al-Jurf",
+  "caption": "Tentera Usamah berkhemah di luar Madinah."
+ },
+ {
+  "key": "susu-dan-kurma",
+  "chapter_id": "CH059",
+  "event_id": "",
+  "title": "Akhlak dan kesederhanaan",
+  "caption": "Memberi makan dan memuliakan tetamu."
  }
 ];
 
@@ -719,7 +915,7 @@ function cached_(key, build) { return key in memo ? memo[key] : (memo[key] = bui
 function getIllustration(key) {
   return respond_(function () {
     if (!ILLUSTRATIONS.some(function (i) { return i.key === key; })) throw publicError_('Gambar ini tidak dijumpai.');
-    return 'img/' + key + '.jpg?v=53d9133c6e';
+    return 'img/' + key + '.jpg?v=f36c84fc50';
   });
 }
 // Medan kosong tidak disimpan dalam data.json; pulihkan sebagai teks kosong seperti dalam Sheets.
@@ -732,7 +928,7 @@ return { use: use, api: { search: search, getBootstrap: getBootstrap, getIllustr
 var google = (function () {
   var loading = null;
   function load() {
-    return loading = loading || fetch('data.json?v=53d9133c6e').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    return loading = loading || fetch('data.json?v=f36c84fc50').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(Backend.use).catch(function (e) { loading = null; throw e; });
   }
   function runner(ok, fail) {
