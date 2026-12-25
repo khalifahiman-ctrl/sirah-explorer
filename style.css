@@ -92,6 +92,12 @@ dt { color: var(--muted); font-size: .9rem; } dd { margin: 0; max-width: 46rem; 
 .timeline { margin-top: var(--s3); } .timeline h2 { padding-bottom: .5rem; }
 .timeline .rows { border-left: 2px solid var(--gold); padding-left: var(--s2); }
 
+/* Kisah */
+.teaser { display: grid; gap: .6rem; max-width: 46rem; padding: var(--s2); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+.also { margin: -.75rem 0 var(--s2); } .also a { display: inline-block; padding: .5rem 0; }
+blockquote { margin: 0 0 var(--s3); max-width: 42rem; padding-left: var(--s2); border-left: 3px solid var(--gold); font: 1.15rem/1.6 var(--serif); color: var(--green); }
+.story { font-size: 1.06rem; line-height: 1.75; } .story p { text-align: justify; hyphens: manual; } .story mark { color: inherit; font-weight: 550; background: linear-gradient(transparent 55%, #f0dfae 55%); padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; } .story h2 { margin-top: .75rem; }
+
 /* Tab, halaman */
 .tabs { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .tabs button { flex: none; min-height: 2.75rem; padding: 0 1rem; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); }

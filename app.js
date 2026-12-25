@@ -1,5 +1,5 @@
 var Backend = (function () {
-var DB = null, memo = {}, COLUMNS = {"Chapters":"chapter_id chapter_number title_ar title_bm description sequence_order theme_ids source_id verification_status","Summaries":"chapter_id summary_type content_bm key_points verification_status","Events":"event_id title_bm title_ar date_hijri date_gregorian date_system date_precision sort_from sort_to date_note date_variants era category location short_summary background full_summary outcome significance chapter_id other_chapter_ids sequence_order source_id verification_status","Characters":"character_id primary_name name_ar alternative_names titles gender character_category birth_date death_date age_at_death age_max age_confidence first_mentioned_sequence first_mention_source_id first_involvement_event_id lineage biography contribution source_id verification_status","Event_Participants":"event_id character_id role contribution","Relationships":"character_id_1 character_id_2 relationship_type relationship_basis certainty notes","Sources":"source_id record_id book_title edition_language publisher edition_year chapter_reference page_reference web_reference source_notes","Categories":"category_id category_group code label_bm sort_order","Settings":"key value is_public"};
+var DB = null, memo = {}, COLUMNS = {"Chapters":"chapter_id chapter_number title_ar title_bm description sequence_order theme_ids source_id verification_status","Summaries":"chapter_id summary_type content_bm key_points verification_status","Events":"event_id title_bm title_ar date_hijri date_gregorian date_system date_precision sort_from sort_to date_note date_variants era category location short_summary background full_summary outcome significance chapter_id other_chapter_ids sequence_order source_id verification_status","Characters":"character_id primary_name name_ar alternative_names titles gender character_category birth_date death_date age_at_death age_max age_confidence first_mentioned_sequence first_mention_source_id first_involvement_event_id lineage biography contribution source_id verification_status","Event_Participants":"event_id character_id role contribution","Relationships":"character_id_1 character_id_2 relationship_type relationship_basis certainty notes","Stories":"story_id story_type title_bm character_id event_id quote content_bm key_moments lessons source_differences chapter_ids event_ids character_ids sequence_order source_id other_source_ids verification_status","Sources":"source_id record_id book_title edition_language publisher edition_year chapter_reference page_reference web_reference source_notes","Categories":"category_id category_group code label_bm sort_order","Settings":"key value is_public"};
 // DIJANA oleh tools/images.mjs. Jangan edit di sini.
 var ILLUSTRATIONS = [
  {
@@ -302,7 +302,7 @@ var ILLUSTRATIONS = [
 function getBootstrap() {
   return respond_(function () {
     return cached_('bootstrap:' + ILLUSTRATIONS.map(function (i) { return i.key + i.event_id; }).join().length, function () {
-      var t = tables_(['Chapters', 'Categories', 'Settings', 'Events', 'Characters']);
+      var t = tables_(['Chapters', 'Categories', 'Settings', 'Events', 'Characters', 'Stories']);
       var settings = {};
       t.Settings.forEach(function (r) { if (r.is_public === 'TRUE') settings[r.key] = r.value; });
       return {
@@ -310,7 +310,7 @@ function getBootstrap() {
         illustrations: ILLUSTRATIONS,
         categories: t.Categories.map(function (r) { return pick_(r, ['category_id', 'category_group', 'code', 'label_bm', 'sort_order']); }).sort(by_('sort_order')),
         chapters: t.Chapters.map(function (r) { return pick_(r, ['chapter_id', 'chapter_number', 'title_ar', 'title_bm', 'sequence_order']); }).sort(by_('sequence_order')),
-        counts: { chapters: t.Chapters.length, events: t.Events.length, characters: t.Characters.length }
+        counts: { chapters: t.Chapters.length, events: t.Events.length, characters: t.Characters.length, stories: t.Stories.filter(function (s) { return s.story_type === 'companion'; }).length }
       };
     });
   });
@@ -338,13 +338,13 @@ var PAGE_SIZE = 25;
 
 // ---------- Fungsi awam (baca sahaja) ----------
 
-/** Carian global: bab, peristiwa dan watak. */
+/** Carian global: bab, peristiwa, watak dan kisah. */
 function search(query) {
   return respond_(function () {
     var q = text_(query, 80);
-    if (!terms_(q).length) return { query: q, chapters: [], events: [], characters: [] };
+    if (!terms_(q).length) return { query: q, chapters: [], events: [], characters: [], stories: [] };
     function top(list) { var m = list.filter(matcher_(q)); return { total: m.length, items: m.slice(0, 10).map(strip_) }; }
-    return { query: q, chapters: top(chapterIndex_()), events: top(eventIndex_()), characters: top(characterIndex_()) };
+    return { query: q, chapters: top(chapterIndex_()), events: top(eventIndex_()), characters: top(characterIndex_()), stories: top(storyIndex_()) };
   });
 }
 
@@ -353,7 +353,7 @@ function getChapter(chapterId) {
   return respond_(function () {
     var id = id_(chapterId, 'CH');
     return cached_('ch:' + id, function () {
-      var t = tables_(['Chapters', 'Summaries', 'Events', 'Characters', 'Event_Participants', 'Sources', 'Categories']);
+      var t = tables_(['Chapters', 'Summaries', 'Events', 'Characters', 'Event_Participants', 'Sources', 'Categories', 'Stories']);
       var chapter = find_(t.Chapters, 'chapter_id', id, 'Bab');
       var events = t.Events.filter(function (e) { return e.chapter_id === id || list_(e.other_chapter_ids).indexOf(id) >= 0; }).sort(by_('sequence_order'));
       var inEvents = {}, related = {};
@@ -367,6 +367,7 @@ function getChapter(chapterId) {
         summaries: t.Summaries.filter(function (s) { return s.chapter_id === id; }).map(function (s) { return pick_(s, ['summary_type', 'content_bm', 'key_points', 'verification_status']); }),
         events: events.map(eventCard_),
         characters: t.Characters.filter(function (c) { return related[c.character_id]; }).sort(byName_).map(personCard_),
+        stories: storyCards_(t, function (s) { return s.story_type === 'event' ? inEvents[s.event_id] : list_(s.chapter_ids).indexOf(id) >= 0; }),
         sources: sourcesFor_(t.Sources, chapter, id)
       };
     });
@@ -397,7 +398,7 @@ function getEvent(eventId) {
   return respond_(function () {
     var id = id_(eventId, 'EV');
     return cached_('ev:' + id, function () {
-      var t = tables_(['Events', 'Chapters', 'Characters', 'Event_Participants', 'Sources', 'Categories']);
+      var t = tables_(['Events', 'Chapters', 'Characters', 'Event_Participants', 'Sources', 'Categories', 'Stories']);
       var e = find_(t.Events, 'event_id', id, 'Peristiwa'), people = indexBy_(t.Characters, 'character_id');
       var chapters = [e.chapter_id].concat(list_(e.other_chapter_ids));
       var out = pick_(e, ['event_id', 'title_bm', 'title_ar', 'date_hijri', 'date_gregorian', 'date_system', 'date_precision', 'date_note', 'location', 'short_summary', 'background', 'full_summary', 'outcome', 'significance', 'verification_status']);
@@ -413,6 +414,8 @@ function getEvent(eventId) {
         participants: t.Event_Participants.filter(function (p) { return p.event_id === id && people[p.character_id]; }).map(function (p) {
           var c = personCard_(people[p.character_id]); c.role = p.role; c.contribution = p.contribution; return c;
         }),
+        full_story: storyCards_(t, function (s) { return s.story_type === 'event' && s.event_id === id; })[0] || null,
+        stories: storyCards_(t, function (s) { return s.story_type === 'companion' && list_(s.event_ids).indexOf(id) >= 0; }),
         previous: neighbour(at - 1), next: neighbour(at + 1),
         sources: sourcesFor_(t.Sources, e, id)
       };
@@ -448,7 +451,7 @@ function getCharacter(characterId) {
   return respond_(function () {
     var id = id_(characterId, 'PR');
     return cached_('pr:' + id, function () {
-      var t = tables_(['Characters', 'Chapters', 'Events', 'Event_Participants', 'Relationships', 'Sources', 'Categories']);
+      var t = tables_(['Characters', 'Chapters', 'Events', 'Event_Participants', 'Relationships', 'Sources', 'Categories', 'Stories']);
       var c = find_(t.Characters, 'character_id', id, 'Watak'), events = indexBy_(t.Events, 'event_id'), order = {};
       eventIndex_().forEach(function (e, i) { order[e.event_id] = i; });
       var first = events[c.first_involvement_event_id];
@@ -461,7 +464,38 @@ function getCharacter(characterId) {
           .sort(function (a, b) { return order[a.event_id] - order[b.event_id]; })
           .map(function (p) { var e = eventCard_(events[p.event_id]); e.role = p.role; e.contribution = p.contribution; return e; }),
         family: family_(t, id),
+        story: storyCards_(t, function (s) { return s.story_type === 'companion' && s.character_id === id; })[0] || null,
+        stories: storyCards_(t, function (s) { return s.character_id !== id && list_(s.character_ids).indexOf(id) >= 0; }),
         sources: sourcesFor_(t.Sources, c, id)
+      };
+    });
+  });
+}
+
+/** Senarai kisah sahabat. Kisah penuh peristiwa dibuka daripada halaman peristiwa. Penapis: q, page. */
+function listStories(params) {
+  return respond_(function () {
+    var p = params || {}, q = matcher_(text_(p.q, 80));
+    return page_(storyIndex_().filter(function (s) { return s.story_type === 'companion' && q(s); }), p.page);
+  });
+}
+
+function getStory(storyId) {
+  return respond_(function () {
+    var id = id_(storyId, 'ST');
+    return cached_('st:' + id, function () {
+      var t = tables_(['Stories', 'Characters', 'Events', 'Chapters', 'Sources']), s = find_(t.Stories, 'story_id', id, 'Kisah');
+      function among(rows, key, ids) { ids = list_(ids); return rows.filter(function (r) { return ids.indexOf(r[key]) >= 0; }); }
+      var out = pick_(s, ['story_id', 'story_type', 'title_bm', 'quote', 'content_bm', 'key_moments', 'lessons', 'source_differences', 'verification_status']);
+      out.minutes = minutes_(s.content_bm);
+      return {
+        story: out,
+        character: among(t.Characters, 'character_id', s.character_id).map(personCard_)[0] || null,
+        event: among(t.Events, 'event_id', s.event_id).map(eventCard_)[0] || null,
+        chapters: among(t.Chapters, 'chapter_id', s.chapter_ids).sort(by_('sequence_order')).map(function (c) { return pick_(c, ['chapter_id', 'chapter_number', 'title_bm']); }),
+        events: among(t.Events, 'event_id', s.event_ids).sort(by_('sequence_order')).map(eventCard_),
+        characters: among(t.Characters, 'character_id', s.character_ids).sort(byName_).map(personCard_),
+        sources: [s.source_id].concat(list_(s.other_source_ids)).reduce(function (a, x) { return a.concat(sourcesFor_(t.Sources, { source_id: x }, id)); }, [])
       };
     });
   });
@@ -550,7 +584,30 @@ function characterIndex_() {
   });
 }
 
+/** Kisah sahabat ikut susunan kitab, kemudian kisah penuh peristiwa. Isi kisah turut dicari. */
+function storyIndex_() {
+  return cached_('ix:st', function () {
+    var t = tables_(['Stories', 'Characters', 'Events']);
+    return t.Stories.slice().sort(by_('sequence_order')).map(function (s) {
+      var o = storyCard_(t, s);
+      o._s = fold_([s.title_bm, o.about, s.quote, s.content_bm.replace(/\*\*/g, '')].join(' ')); return o;
+    });
+  });
+}
+
 // ---------- Pembantu ----------
+
+function minutes_(text) { return Math.max(1, Math.round(String(text || '').split(/\s+/).length / 170)); }
+function storyCard_(t, s) {
+  var o = pick_(s, ['story_id', 'story_type', 'title_bm']), event = s.story_type === 'event';
+  var about = (event ? t.Events : t.Characters).filter(function (r) { return event ? r.event_id === s.event_id : r.character_id === s.character_id; })[0];
+  var first = s.content_bm.replace(/\*\*/g, '').split(/\n+/).filter(function (p) { return p && p.slice(0, 3) !== '## '; })[0] || '';
+  o.about = about ? (event ? about.title_bm : about.primary_name) : '';
+  o.teaser = first.length > 220 ? first.slice(0, 220).replace(/\s+\S*$/, '') + '…' : first;
+  o.minutes = minutes_(s.content_bm);
+  return o;
+}
+function storyCards_(t, wanted) { return t.Stories.filter(wanted).sort(by_('sequence_order')).map(function (s) { return storyCard_(t, s); }); }
 
 function eventCard_(e) { return pick_(e, ['event_id', 'title_bm', 'title_ar', 'date_hijri', 'date_gregorian', 'date_precision', 'era', 'category', 'location', 'short_summary', 'verification_status']); }
 function personCard_(c) { return pick_(c, ['character_id', 'primary_name', 'name_ar', 'titles', 'gender', 'age_at_death', 'age_max', 'age_confidence']); }
@@ -662,7 +719,7 @@ function cached_(key, build) { return key in memo ? memo[key] : (memo[key] = bui
 function getIllustration(key) {
   return respond_(function () {
     if (!ILLUSTRATIONS.some(function (i) { return i.key === key; })) throw publicError_('Gambar ini tidak dijumpai.');
-    return 'img/' + key + '.jpg?v=a4edfbf768';
+    return 'img/' + key + '.jpg?v=5860feaaa0';
   });
 }
 // Medan kosong tidak disimpan dalam data.json; pulihkan sebagai teks kosong seperti dalam Sheets.
@@ -670,12 +727,12 @@ function use(d) {
   Object.keys(COLUMNS).forEach(function (t) { var cols = COLUMNS[t].split(' '); d[t].forEach(function (r) { cols.forEach(function (c) { if (r[c] === undefined) r[c] = ''; }); }); });
   DB = d;
 }
-return { use: use, api: { search: search, getBootstrap: getBootstrap, getIllustration: getIllustration, getChapter: getChapter, listEvents: listEvents, getEvent: getEvent, listCharacters: listCharacters, getCharacter: getCharacter, getFamilyTree: getFamilyTree } };
+return { use: use, api: { search: search, getBootstrap: getBootstrap, getIllustration: getIllustration, getChapter: getChapter, listEvents: listEvents, getEvent: getEvent, listCharacters: listCharacters, getCharacter: getCharacter, getFamilyTree: getFamilyTree, listStories: listStories, getStory: getStory } };
 })();
 var google = (function () {
   var loading = null;
   function load() {
-    return loading = loading || fetch('data.json?v=a4edfbf768').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    return loading = loading || fetch('data.json?v=5860feaaa0').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(Backend.use).catch(function (e) { loading = null; throw e; });
   }
   function runner(ok, fail) {
@@ -841,7 +898,7 @@ var App = (function () {
     return a;
   };
   ui.nav = function (current) {
-    current = { peristiwa: 'garis-masa', salasilah: 'watak', cari: '' }[current] === undefined ? current : { peristiwa: 'garis-masa', salasilah: 'watak', cari: '' }[current];
+    current = { peristiwa: 'garis-masa', salasilah: 'watak', kisah: 'watak', cari: '' }[current] === undefined ? current : { peristiwa: 'garis-masa', salasilah: 'watak', kisah: 'watak', cari: '' }[current];
     var nav = document.getElementById('nav');
     if (!nav.children.length) MENU.forEach(function (m) { nav.appendChild(ui.link(m[0], {}, icon(m[0]), h('span', {}, m[1]))); });
     Array.prototype.forEach.call(nav.children, function (a) {
@@ -892,6 +949,15 @@ var App = (function () {
     return h('ul', { 'class': 'people' }, list.map(function (c) {
       return h('li', {}, ui.link('watak/' + c.character_id, { 'class': 'person' }, h('span', { 'class': 'pname' }, c.primary_name), ui.ar(c.name_ar), detail ? detail(c) : null));
     }));
+  };
+  ui.stories = function (list) {
+    return h('ul', { 'class': 'rows' }, list.map(function (s) {
+      return h('li', {}, ui.link('kisah/' + s.story_id, { 'class': 'row' }, h('h3', {}, s.title_bm), h('p', { 'class': 'meta' }, s.about + ' · ' + s.minutes + ' minit bacaan'), h('p', {}, s.teaser)));
+    }));
+  };
+  /** Pengenalan ringkas dan butang; kisah dibaca pada halamannya sendiri. */
+  ui.teaser = function (title, s, button) {
+    return s ? ui.section(title, h('div', { 'class': 'teaser' }, h('h3', {}, s.title_bm), h('p', {}, s.teaser), h('p', { 'class': 'actions' }, ui.link('kisah/' + s.story_id, { 'class': 'btn' }, button), h('span', { 'class': 'meta' }, s.minutes + ' minit bacaan')))) : null;
   };
   ui.sources = function (list) {
     var LANG = { ar: 'Arab', en: 'Inggeris', ms: 'Melayu' };
@@ -944,7 +1010,7 @@ var App = (function () {
   function year(y) { return y >= 1 ? y + 'H' : (1 - y) + ' sebelum Hijrah'; }
 
   // ---- Utama dan carian ----
-  function searchForm(q) { return ui.filters('cari', q ? { q: q } : {}, [ui.search(q, 'Cari bab, peristiwa atau watak')]); }
+  function searchForm(q) { return ui.filters('cari', q ? { q: q } : {}, [ui.search(q, 'Cari bab, peristiwa, watak atau kisah')]); }
 
   App.route('', function (params, boot) {
     var c = boot.counts;
@@ -957,16 +1023,17 @@ var App = (function () {
       h('ul', { 'class': 'modules' },
         row('bab', 'Bab', 'Baca mengikut susunan asal kitab.', c.chapters, 'bab'),
         row('garis-masa', 'Garis Masa', 'Lihat peristiwa mengikut urutan masa.', c.events, 'peristiwa'),
-        row('watak', 'Watak', 'Cari individu, peranan dan keluarga mereka.', c.characters, 'individu'))) };
+        row('watak', 'Watak', 'Cari individu, peranan dan keluarga mereka.', c.characters, 'individu'),
+        row('kisah', 'Kisah Sahabat', 'Baca kisah hidup sahabat dan pengajarannya.', c.stories, 'kisah'))) };
   });
 
   App.route('cari', function (params, boot, query) {
     return App.api('search', query.q || '').then(function (r) {
       function group(title, part, node) { return part.total ? ui.section(title + ' (' + part.total + ')', [node(part.items), part.total > part.items.length ? h('p', { 'class': 'meta' }, 'Menunjukkan ' + part.items.length + ' yang pertama.') : null]) : null; }
-      var any = r.chapters.total || r.events.total || r.characters.total;
+      var any = r.chapters.total || r.events.total || r.characters.total || r.stories.total;
       return { title: 'Carian', node: h('div', {}, ui.head('Carian'), searchForm(r.query),
         !r.query ? ui.empty('Taip kata carian', 'Contohnya nama, tempat atau tajuk bab.') : any ? [
-          group('Bab', r.chapters, chapterRows), group('Peristiwa', r.events, ui.events), group('Watak', r.characters, ui.people)
+          group('Bab', r.chapters, chapterRows), group('Peristiwa', r.events, ui.events), group('Watak', r.characters, ui.people), group('Kisah', r.stories, ui.stories)
         ] : ui.empty('Tiada padanan', 'Cuba ejaan lain atau kata yang lebih pendek.')) };
     });
   });
@@ -1002,6 +1069,7 @@ var App = (function () {
         summaryTabs(byType),
         h('div', { 'class': 'pictures' }, ui.pictures(boot, 'chapter_id', c.chapter_id)),
         ui.section('Peristiwa dalam bab ini', r.events.length ? ui.events(r.events) : null),
+        ui.section('Kisah berkaitan', r.stories.length ? ui.stories(r.stories) : null),
         ui.section('Watak dalam bab ini', r.characters.length ? ui.people(r.characters) : null),
         ui.sources(r.sources), ui.around(near(i - 1), near(i + 1))) };
     });
@@ -1028,6 +1096,14 @@ var App = (function () {
     return h('div', {}, bar, panel);
   }
   /** Rujukan pantas: setiap baris "Label: nilai". */
+  // Sempang lembut ikut suku kata Melayu supaya teks justify tidak renggang.
+  function syllables(t) {
+    return t.replace(/\b[a-z]{7,}\b/g, function (w) {
+      return w.replace(/([aeiou])(?=(?:ng|ny|sy|kh|gh|[b-df-hj-np-tv-z])[aeiou])/g, '$1\u00AD')
+        .replace(/([aeiou](?:ng|[b-df-hj-np-tv-z]))(?=(?:ny|sy|kh|[b-df-hj-np-tv-z])[aeiou])/g, '$1\u00AD');
+    });
+  }
+  function marks(p) { return syllables(p).split('**').map(function (t, i) { return i % 2 ? h('mark', {}, t) : t; }); }
   function quick(text) {
     var rows = text.split(/\n+/).filter(Boolean).map(function (l) { var i = l.indexOf(': '); return i > 0 && i < 40 ? [l.slice(0, i), l.slice(i + 2)] : null; });
     return rows.every(Boolean) ? ui.facts(rows) : ui.lines(text);
@@ -1063,11 +1139,13 @@ var App = (function () {
         ui.facts([['Tarikh', ui.date(e)], ['Catatan tarikh', e.date_note], ['Lokasi', e.location],
           ['Bab', ui.join(r.chapters.map(function (c) { return ui.link('bab/' + c.chapter_id, {}, c.chapter_number + '. ' + c.title_bm); }))]]),
         ui.pictures(boot, 'event_id', e.event_id),
+        ui.teaser('Kisah Penuh', r.full_story, 'Baca Kisah Penuh'),
         ui.section('Pendapat tentang tarikh', e.date_variants.length ? h('ul', { 'class': 'lines' }, e.date_variants.map(function (v) { return h('li', {}, v.date, v.note ? h('span', { 'class': 'note' }, v.note) : null); })) : null),
         ui.section('Latar belakang', ui.paras(e.background)),
         ui.section('Urutan peristiwa', steps.length > 1 ? ui.lines(e.full_summary, 'ol') : ui.paras(e.full_summary)),
         ui.section('Kesudahan', ui.paras(e.outcome)), ui.section('Kepentingan', ui.paras(e.significance)),
         ui.section('Watak yang terlibat', r.participants.length ? ui.people(r.participants, function (p) { return h('span', { 'class': 'role' }, h('strong', {}, p.role), p.contribution ? ': ' + p.contribution : ''); }) : null),
+        ui.section('Kisah sahabat berkaitan', r.stories.length ? ui.stories(r.stories) : null),
         ui.sources(r.sources),
         ui.around(r.previous && ['peristiwa/' + r.previous.event_id, r.previous.title_bm], r.next && ['peristiwa/' + r.next.event_id, r.next.title_bm])) };
     });
@@ -1076,7 +1154,7 @@ var App = (function () {
   // ---- Watak ----
   App.route('watak', function (params, boot, query) {
     return App.api('listCharacters', query).then(function (r) {
-      return { title: 'Watak', node: h('div', {}, ui.head('Watak'),
+      return { title: 'Watak', node: h('div', {}, ui.head('Watak'), h('p', { 'class': 'also' }, ui.link('kisah', {}, 'Kisah Sahabat (' + boot.counts.stories + ')')),
         ui.filters('watak', query, [ui.search(query.q, 'Cari nama atau gelaran'),
           ui.select('category', 'Kategori', [['', 'Semua']].concat(cats(boot, 'character')), query.category),
           ui.select('sort', 'Susunan', [['', 'Paling banyak peristiwa'], ['name', 'Nama A-Z'], ['name_desc', 'Nama Z-A'], ['mention', 'Sebutan terawal dalam kitab'], ['age', 'Umur: rendah ke tinggi'], ['age_desc', 'Umur: tinggi ke rendah']], query.sort)]),
@@ -1095,9 +1173,10 @@ var App = (function () {
         ui.facts([['Nama lain', c.alternative_names.split('|').filter(Boolean).join(', ')], ['Gelaran', c.titles], ['Kelahiran', c.birth_date], ['Kewafatan', c.death_date], ['Umur ketika wafat', ui.age(c)], ['Nasab', c.lineage],
           ['Sebutan pertama dalam kitab', m ? [ui.link('bab/' + m.chapter_id, {}, 'Bab ' + m.chapter_number + ', ' + m.title_bm), m.page_reference ? ' (hlm. ' + m.page_reference + ')' : ''] : null],
           ['Penglibatan sejarah terawal', f ? ui.link('peristiwa/' + f.event_id, {}, f.title_bm) : null]]),
-        ui.section('Biografi', ui.paras(c.biography)), ui.section('Peranan dan sumbangan', ui.paras(c.contribution)),
+        ui.section('Biografi', ui.paras(c.biography)), ui.teaser('Kisah', r.story, 'Baca kisah'), ui.section('Peranan dan sumbangan', ui.paras(c.contribution)),
         ui.section('Keluarga', r.family.length ? [h('p', {}, ui.link('salasilah/' + c.character_id, { 'class': 'btn' }, 'Lihat pokok salasilah')), familyList(r.family)] : null),
         ui.section('Peristiwa', r.events.length ? ui.events(r.events) : null),
+        ui.section('Disebut dalam kisah', r.stories.length ? ui.stories(r.stories) : null),
         ui.sources(r.sources)) };
     });
   });
@@ -1107,6 +1186,41 @@ var App = (function () {
     return h('ul', { 'class': 'family' }, list.map(function (p) {
       return h('li', {}, h('span', { 'class': 'rel' }, p.label), h('span', {}, ui.link('watak/' + p.character_id, {}, p.primary_name), ' ', BASIS[p.basis] && p.type !== 'spouse' ? ui.tag(BASIS[p.basis]) : null, ui.tag(ui.CERTAINTY[p.certainty], 'warn'), p.notes ? h('span', { 'class': 'note' }, p.notes) : null));
     }));
+  }
+
+  // ---- Kisah ----
+  App.route('kisah', function (params, boot, query) {
+    return App.api('listStories', query).then(function (r) {
+      return { title: 'Kisah Sahabat', node: h('div', {}, h('p', { 'class': 'crumb' }, ui.link('watak', {}, 'Watak')),
+        ui.head('Kisah Sahabat', 'Kisah ringkas dengan detik penting, pengajaran dan rujukan halaman.'),
+        ui.filters('kisah', query, [ui.search(query.q, 'Cari nama atau isi kisah')]),
+        h('p', { 'class': 'total' }, r.total + ' kisah'),
+        r.total ? ui.stories(r.items) : ui.empty('Tiada kisah sepadan', 'Cuba nama atau kata lain.'),
+        ui.pager('kisah', query, r)) };
+    });
+  });
+
+  App.route('kisah/:id', function (params) {
+    return App.api('getStory', params.id).then(function (r) {
+      var s = r.story, event = r.event;
+      if (event) ui.nav('garis-masa');
+      return { title: s.title_bm, node: h('article', {},
+        h('p', { 'class': 'crumb' }, event ? [ui.link('garis-masa', {}, 'Garis Masa'), ' / ', ui.link('peristiwa/' + event.event_id, {}, event.title_bm)] : [ui.link('kisah', {}, 'Kisah Sahabat'), ' / ', ui.link('watak/' + r.character.character_id, {}, r.character.primary_name)]),
+        h('div', { 'class': 'head' }, h('h1', {}, s.title_bm), h('p', { 'class': 'meta' }, event ? ['Kisah Penuh · ', ui.date(event), ' · '] : null, s.minutes + ' minit bacaan'), h('p', {}, ui.status(s.verification_status))),
+        s.quote ? h('blockquote', {}, s.quote) : null,
+        h('div', { 'class': 'prose story' }, s.content_bm.split(/\n+/).filter(Boolean).map(function (p) { return p.slice(0, 3) === '## ' ? h('h2', {}, p.slice(3)) : h('p', {}, marks(p)); })),
+        ui.section('Detik penting', s.key_moments ? ui.lines(s.key_moments, 'ol') : null),
+        ui.section('Pengajaran', s.lessons ? points(s.lessons) : null),
+        ui.section('Perbezaan antara kitab', s.source_differences ? ui.lines(s.source_differences) : null),
+        ui.section('Bab berkaitan', r.chapters.length ? h('ul', { 'class': 'lines' }, r.chapters.map(function (c) { return h('li', {}, ui.link('bab/' + c.chapter_id, {}, c.chapter_number + '. ' + c.title_bm)); })) : null),
+        ui.section('Peristiwa berkaitan', r.events.length ? ui.events(r.events) : null),
+        ui.section('Watak dalam kisah ini', r.characters.length ? ui.people(r.characters) : null),
+        ui.sources(r.sources)) };
+    });
+  });
+  /** Setiap baris "Tajuk: huraian". */
+  function points(text) {
+    return h('ul', { 'class': 'lines' }, text.split(/\n+/).filter(Boolean).map(function (l) { var i = l.indexOf(': '); return i > 0 && i < 60 ? h('li', {}, h('strong', {}, l.slice(0, i)), l.slice(i)) : h('li', {}, l); }));
   }
 
   // ---- Salasilah ----
@@ -1179,6 +1293,7 @@ var App = (function () {
   App.route('sumber', function () {
     return { title: 'Sumber dan kaedah', node: h('div', {}, ui.head('Sumber dan kaedah'), h('div', { 'class': 'prose' },
       h('p', {}, 'Rujukan utama ialah edisi Arab ', h('cite', {}, 'Al-Raheeq al-Makhtum'), ' (', h('span', { lang: 'ar', dir: 'rtl' }, 'الرحيق المختوم'), ') oleh Safiyyurrahman al-Mubarakfuri, terbitan Dar al-Fikr, Beirut, 2002.'),
+      h('p', {}, 'Kisah sahabat dan sebahagian hubungan keluarga merujuk ', h('cite', {}, 'Suwar min Hayat al-Sahabah'), ' (', h('span', { lang: 'ar', dir: 'rtl' }, 'صور من حياة الصحابة'), ') oleh Abdul Rahman Ra\'fat al-Basha, terbitan Dar al-Adab al-Islami, Kaherah, 2013. Jika kedua-dua kitab berbeza, ', h('cite', {}, 'Al-Raheeq al-Makhtum'), ' didahulukan dan perbezaannya dicatat.'),
       h('p', {}, 'Terjemahan Inggeris dan Melayu digunakan untuk semakan silang. Jika berbeza, teks Arab didahulukan dan perbezaan dicatat.'),
       h('h2', {}, 'Tarikh dan umur'),
       h('p', {}, 'Tarikh atau umur yang tidak pasti ditanda dengan jelas. Jika kitab memberi beberapa pendapat, semuanya disenaraikan. Maklumat yang tiada tidak diteka.'),
