@@ -915,7 +915,7 @@ function cached_(key, build) { return key in memo ? memo[key] : (memo[key] = bui
 function getIllustration(key) {
   return respond_(function () {
     if (!ILLUSTRATIONS.some(function (i) { return i.key === key; })) throw publicError_('Gambar ini tidak dijumpai.');
-    return 'img/' + key + '.jpg?v=f36c84fc50';
+    return 'img/' + key + '.jpg?v=d899c91d37';
   });
 }
 // Medan kosong tidak disimpan dalam data.json; pulihkan sebagai teks kosong seperti dalam Sheets.
@@ -928,7 +928,7 @@ return { use: use, api: { search: search, getBootstrap: getBootstrap, getIllustr
 var google = (function () {
   var loading = null;
   function load() {
-    return loading = loading || fetch('data.json?v=f36c84fc50').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    return loading = loading || fetch('data.json?v=d899c91d37').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(Backend.use).catch(function (e) { loading = null; throw e; });
   }
   function runner(ok, fail) {
